@@ -1,6 +1,7 @@
 
 from abc import ABC, abstractmethod
 from datetime import datetime
+from queue import Empty
 from time import monotonic
 from typing import TYPE_CHECKING, Any
 
@@ -64,6 +65,7 @@ class KartofelPrint(BaseKartofelPrint):
         self.progress = progress
         self.progress_lock = progress_lock
         self.errors_que = errors_que
+        self.errors: dict[str, int] = {}
         self.print_event = print_event
         self.print_event.clear()
         self.r_print_event = r_print_event
@@ -87,8 +89,7 @@ class KartofelPrint(BaseKartofelPrint):
             self.print_event.wait(self.tick)
             self.print_event.clear()
 
-            while not self.errors_que.empty():
-                self.print_error(self.errors_que.get_nowait())
+            errors_changed = self.collect_errors()
 
             with self.progress_lock:
                 state = self.progress.state
@@ -101,6 +102,8 @@ class KartofelPrint(BaseKartofelPrint):
                         self.started_at = datetime.now().astimezone()
                         self.started_monotonic = monotonic()
                         self.r_print_event.set()
+                    elif errors_changed and self.live:
+                        self.live.update(self.render())
                 case KartofelPrintStateEnum.MODE:
                     self.mode_state()
                 case KartofelPrintStateEnum.CLOSE:
@@ -211,6 +214,22 @@ class KartofelPrint(BaseKartofelPrint):
         table.add_row(
             Text('CONFIGURATION', style='bold'),
             config,
+        )
+
+        error_lines = Text()
+        if self.errors:
+            for index, (message, count) in enumerate(self.errors.items()):
+                if index:
+                    error_lines.append('\n')
+                error_lines.append(f'{message}: ')
+                error_lines.append(str(count), style='bold')
+        else:
+            error_lines.append('None', style='bold')
+
+        table.add_section()
+        table.add_row(
+            Text('ERRORS', style='bold'),
+            error_lines,
         )
 
         if not is_finished:
@@ -324,12 +343,17 @@ class KartofelPrint(BaseKartofelPrint):
 
         return table
 
-    def print_error(self, error: str) -> None:
-        if not self.live:
-            raise KartofelPrintNotStartedError
-        self.live.console.print(
-            f'[bold red]ERROR:[/] {error}',
-        )
+    def collect_errors(self) -> bool:
+        changed = False
+        while True:
+            try:
+                error = self.errors_que.get_nowait()
+            except Empty:
+                break
+            message = str(error)
+            self.errors[message] = self.errors.get(message, 0) + 1
+            changed = True
+        return changed
 
     @staticmethod
     def format_value(value: Any) -> str:  # ruff: ignore[any-type]

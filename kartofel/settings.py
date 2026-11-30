@@ -12,7 +12,7 @@ from kartofel.enums import (
     KartofelHTTPMethodEnum,
     KartofelModeEnum,
 )
-from kartofel.kartofel_print import datetime
+from kartofel.kprint import datetime
 
 type ModeSettings = (
     SleepModeSettings

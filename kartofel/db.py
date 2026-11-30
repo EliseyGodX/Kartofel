@@ -163,23 +163,25 @@ class KartofelDB(BaseKartofelDB):
             raise KartofelDBClosedError
 
         self.connect()
-        self.create_db()
-        self.r_db_event.set()
 
-        while True:
-            if self.emergency_event.is_set():
-                self.close()
-                break
+        try:
+            self.create_db()
+            self.r_db_event.set()
+            while True:
+                if self.emergency_event.is_set():
+                    break
 
-            self.write_request_records()
+                self.write_request_records()
 
-            if self.close_db_event.is_set():
-                self.close()
-                self.r_db_event.set()
-                break
+                if self.close_db_event.is_set():
+                    self.r_db_event.set()
+                    break
 
-            self.db_event.wait(self.tick)
-            self.db_event.clear()
+                self.db_event.wait(self.tick)
+                self.db_event.clear()
+
+        finally:
+            self.close()
 
     def connect(self) -> None:
         self.conn = sqlite3.connect(

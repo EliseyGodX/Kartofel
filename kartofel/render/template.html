@@ -1,0 +1,1614 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Load test report · Kartofel</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --page: #f3f4f1;
+            --paper: #fff;
+            --paper-soft: #f8f9f7;
+            --ink: #202923;
+            --muted: #69746d;
+            --line: #e0e4df;
+            --line-dark: #cbd2cb;
+            --green: #315d48;
+            --green-soft: #edf3ef;
+            --red: #a3463d;
+            --red-soft: #f8eeec;
+            --amber: #946b31;
+            --amber-soft: #f7f1e7;
+            --shadow: 0 1px 2px rgb(25 38 30 / 4%), 0 8px 24px rgb(25 38 30 / 3%);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--page);
+            color: var(--ink);
+            font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            color: inherit;
+        }
+
+        .wrap {
+            width: min(1320px, calc(100% - 56px));
+            margin: 0 auto;
+        }
+
+        .topbar {
+            border-bottom: 1px solid var(--line);
+            background: var(--paper);
+        }
+
+        .topbar-inner {
+            min-height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 5px;
+            background: var(--green);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .brand-name {
+            display: block;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: .12em;
+        }
+
+        .brand-caption {
+            display: block;
+            margin-top: 1px;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: .09em;
+        }
+
+        .target {
+            min-width: 0;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .target strong {
+            display: block;
+            overflow: hidden;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        main {
+            padding: 36px 0 64px;
+        }
+
+        .intro {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 26px;
+        }
+
+        .eyebrow {
+            margin: 0 0 7px;
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 6px;
+            font-size: clamp(27px, 3vw, 36px);
+            font-weight: 620;
+            letter-spacing: -.045em;
+            line-height: 1.15;
+        }
+
+        .intro-copy {
+            max-width: 760px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .selection-count {
+            margin-left: 5px;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 450;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .block {
+            margin-bottom: 25px;
+        }
+
+        .block-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 11px;
+        }
+
+        .block-heading h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 650;
+            letter-spacing: -.015em;
+        }
+
+        .block-note {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .metric-card {
+            min-width: 0;
+            padding: 16px 17px 15px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper);
+            box-shadow: var(--shadow);
+        }
+
+        .metric-label {
+            margin-bottom: 7px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .metric-value {
+            overflow-wrap: anywhere;
+            font-size: clamp(19px, 2vw, 25px);
+            font-weight: 650;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -.035em;
+            line-height: 1.15;
+        }
+
+        .metric-value.danger {
+            color: var(--red);
+        }
+
+        .metric-value.warning {
+            color: var(--amber);
+        }
+
+        .status-strip {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            margin-top: 11px;
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper-soft);
+        }
+
+        .status-title {
+            margin-right: 3px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .status-item {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .status-item span {
+            color: var(--muted);
+        }
+
+        .status-item strong {
+            font-variant-numeric: tabular-nums;
+            font-weight: 650;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper);
+            box-shadow: var(--shadow);
+        }
+
+        .chart-panel {
+            overflow: hidden;
+        }
+
+        .chart-head {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 19px 21px 16px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .chart-head h2 {
+            margin: 0 0 3px;
+            font-size: 17px;
+            font-weight: 650;
+            letter-spacing: -.02em;
+        }
+
+        .chart-head p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .chart-actions {
+            display: flex;
+            flex: 0 0 auto;
+            gap: 7px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 32px;
+            padding: 6px 10px;
+            border: 1px solid var(--line-dark);
+            border-radius: 4px;
+            background: var(--paper);
+            color: var(--ink);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: background .15s, border-color .15s;
+        }
+
+        .button:hover {
+            border-color: #9da99f;
+            background: var(--paper-soft);
+        }
+
+        .button:focus-visible,
+        input:focus-visible,
+        summary:focus-visible {
+            outline: 2px solid #6d927b;
+            outline-offset: 2px;
+        }
+
+        .chart-controls {
+            display: grid;
+            grid-template-columns: minmax(230px, .8fr) minmax(0, 1.5fr);
+            gap: 20px;
+            padding: 15px 21px 14px;
+            border-bottom: 1px solid var(--line);
+            background: var(--paper-soft);
+        }
+
+        .control-group {
+            min-width: 0;
+        }
+
+        .control-group:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .control-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .control-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .text-button {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--green);
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 650;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .text-button:hover {
+            text-decoration: underline;
+        }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 28px;
+            padding: 4px 8px;
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            background: var(--paper);
+            color: #46534a;
+            cursor: pointer;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        .filter-chip:hover {
+            border-color: var(--line-dark);
+        }
+
+        .filter-chip:has(input:checked) {
+            border-color: #b8c9bd;
+            background: var(--green-soft);
+            color: #294f3b;
+        }
+
+        .filter-chip input {
+            width: 13px;
+            height: 13px;
+            margin: 0;
+            accent-color: var(--green);
+        }
+
+        .view-switch {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            padding: 3px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--paper-soft);
+        }
+
+        .view-option {
+            position: relative;
+        }
+
+        .view-option input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .view-option span {
+            display: block;
+            padding: 6px 9px;
+            border-radius: 3px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .view-option input:checked+span {
+            background: var(--paper);
+            box-shadow: 0 1px 3px rgb(25 38 30 / 12%);
+            color: var(--ink);
+            font-weight: 650;
+        }
+
+        .view-option input:focus-visible+span {
+            outline: 2px solid #6d927b;
+            outline-offset: 2px;
+        }
+
+        .request-filter {
+            padding: 13px 21px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .request-filter[hidden] {
+            display: none;
+        }
+
+        .request-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 9px;
+        }
+
+        .request-search {
+            width: min(260px, 50%);
+            min-height: 30px;
+            padding: 5px 9px;
+            border: 1px solid var(--line-dark);
+            border-radius: 3px;
+            background: white;
+            color: var(--ink);
+            font-size: 12px;
+        }
+
+        .request-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 115px;
+            overflow: auto;
+        }
+
+        .chart-wrap {
+            position: relative;
+            min-height: 470px;
+            padding: 7px 10px 0;
+        }
+
+        #comparison-chart {
+            width: 100%;
+            height: 470px;
+        }
+
+        .chart-svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .empty-chart {
+            display: none;
+            min-height: 390px;
+            place-items: center;
+            padding: 30px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .chart-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0 21px 13px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .chart-count {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .legend-wrap {
+            padding: 0 18px 17px;
+            border-top: 1px solid var(--line);
+        }
+
+        .legend-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 3px 9px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .legend-hint {
+            font-size: 10px;
+            font-weight: 450;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .legend-groups {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .legend-group {
+            min-width: 0;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--paper-soft);
+        }
+
+        .legend-group>summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 9px;
+            cursor: pointer;
+            color: var(--ink);
+            font-size: 11px;
+            font-weight: 650;
+            list-style: none;
+        }
+
+        .legend-group>summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .legend-group>summary::after {
+            color: var(--muted);
+            content: "+";
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .legend-group[open]>summary::after {
+            content: "−";
+        }
+
+        .legend-series-count {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 450;
+        }
+
+        .legend-items {
+            display: grid;
+            gap: 2px;
+            max-height: 158px;
+            overflow: auto;
+            padding: 0 6px 6px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            width: 100%;
+            min-width: 0;
+            padding: 5px 4px;
+            border: 0;
+            border-radius: 3px;
+            background: transparent;
+            color: #46534a;
+            cursor: pointer;
+            font-size: 10px;
+            line-height: 1.35;
+            text-align: left;
+        }
+
+        .legend-item:hover,
+        .legend-item:focus-visible {
+            background: #edf1ed;
+        }
+
+        .legend-item.is-hidden {
+            color: #929b94;
+            text-decoration: line-through;
+        }
+
+        .legend-swatch {
+            flex: 0 0 14px;
+            height: 3px;
+            margin-top: 5px;
+            border-radius: 2px;
+        }
+
+        .legend-label {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .reference {
+            overflow: hidden;
+        }
+
+        .reference>summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 18px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 650;
+            list-style: none;
+        }
+
+        .reference>summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .reference>summary::after {
+            color: var(--muted);
+            content: "+";
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        .reference[open]>summary::after {
+            content: "−";
+        }
+
+        .reference-content {
+            padding: 0 18px 18px;
+        }
+
+        .settings-section+.settings-section {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+        }
+
+        .settings-section h3 {
+            margin: 0 0 8px;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0 20px;
+        }
+
+        .detail {
+            min-width: 0;
+            padding: 6px 0;
+            overflow-wrap: anywhere;
+            border-bottom: 1px solid #edf0ed;
+        }
+
+        .detail-label {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .detail-value {
+            color: var(--ink);
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+
+        .mode-record {
+            margin-top: 8px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+        }
+
+        .mode-record>summary {
+            padding: 11px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .mode-record-content {
+            padding: 0 12px 12px;
+        }
+
+        .request-record {
+            margin-top: 9px;
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--paper-soft);
+        }
+
+        .request-record h4 {
+            margin: 0 0 8px;
+            font-size: 12px;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .method-badge {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 2px 5px;
+            border-radius: 2px;
+            background: var(--green-soft);
+            color: var(--green);
+            font-size: 9px;
+            font-weight: 750;
+            letter-spacing: .04em;
+            vertical-align: 1px;
+        }
+
+        .request-extra {
+            margin-top: 9px;
+            border-top: 1px solid var(--line);
+        }
+
+        .request-extra summary {
+            padding: 8px 0 2px;
+            color: var(--green);
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .empty-note {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 450;
+        }
+
+        @media (max-width: 1000px) {
+            .metric-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .chart-controls {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .control-group:last-child {
+                grid-column: auto;
+            }
+
+            .legend-groups {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .wrap {
+                width: calc(100% - 28px);
+            }
+
+            .topbar-inner {
+                min-height: 58px;
+            }
+
+            .target {
+                max-width: 48%;
+                font-size: 10px;
+            }
+
+            .target strong {
+                font-size: 11px;
+            }
+
+            main {
+                padding-top: 27px;
+            }
+
+            .intro {
+                display: block;
+                margin-bottom: 20px;
+            }
+
+            .run-state {
+                margin-top: 14px;
+            }
+
+            .metric-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 7px;
+            }
+
+            .metric-card {
+                padding: 12px;
+            }
+
+            .metric-value {
+                font-size: 20px;
+            }
+
+            .block-heading {
+                display: block;
+            }
+
+            .block-note {
+                margin-top: 4px;
+            }
+
+            .chart-head {
+                display: block;
+                padding: 15px;
+            }
+
+            .chart-actions {
+                margin-top: 12px;
+            }
+
+            .chart-controls,
+            .request-filter {
+                padding-right: 15px;
+                padding-left: 15px;
+            }
+
+            .legend-wrap {
+                padding-right: 12px;
+                padding-left: 12px;
+            }
+
+            .legend-groups {
+                grid-template-columns: 1fr;
+            }
+
+            .view-switch {
+                display: flex;
+                width: 100%;
+            }
+
+            .view-option {
+                flex: 1;
+            }
+
+            .view-option span {
+                padding-right: 5px;
+                padding-left: 5px;
+                text-align: center;
+            }
+
+            .chart-wrap {
+                min-height: 390px;
+                padding: 4px 0 0;
+            }
+
+            #comparison-chart {
+                height: 390px;
+            }
+
+            .empty-chart {
+                min-height: 320px;
+            }
+
+            .chart-foot {
+                display: block;
+                padding: 0 14px 12px;
+            }
+
+            .chart-foot>span {
+                display: block;
+                margin-top: 3px;
+            }
+
+            .reference>summary {
+                padding: 13px 14px;
+            }
+
+            .reference-content {
+                padding: 0 14px 14px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .wrap {
+                width: 100%;
+            }
+
+            .topbar {
+                border-bottom: 1px solid #aaa;
+            }
+
+            .chart-actions,
+            .chart-controls,
+            .request-filter {
+                display: none !important;
+            }
+
+            .panel,
+            .metric-card {
+                box-shadow: none;
+                break-inside: avoid;
+            }
+
+            details:not([open])>*:not(summary) {
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <div class="brand" aria-label="Kartofel">
+                <span class="brand-mark">K</span>
+                <span><span class="brand-name">KARTOFEL</span><span class="brand-caption">LOAD TESTING</span></span>
+            </div>
+            <div class="target">Test target<strong>{{ target_label }}</strong></div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <div>
+                <p class="eyebrow">Run report</p>
+                <h1>Test results</h1>
+                <p class="intro-copy">{{ mode_count }} {{ mode_word }} · {{ request_total }} {{ request_word }}</p>
+            </div>
+        </section>
+
+        {% if summary_metrics %}
+        <section class="block" aria-labelledby="summary-heading">
+            <div class="block-heading">
+                <h2 id="summary-heading">Summary</h2>
+                <p class="block-note">Totals across the full run</p>
+            </div>
+            <div class="metric-grid">
+                {% for item in summary_metrics %}
+                <article class="metric-card">
+                    <div class="metric-label">{{ item.label }}</div>
+                    <div class="metric-value {{ item.tone }}">{{ item.value }}</div>
+                </article>
+                {% endfor %}
+            </div>
+            {% if status_metrics %}
+            <div class="status-strip" aria-label="HTTP status code distribution">
+                <span class="status-title">HTTP status codes</span>
+                {% for item in status_metrics %}
+                <span class="status-item"><span>{{ item.label }}</span><strong>{{ item.value }}</strong></span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <section class="block" aria-labelledby="chart-section-heading">
+            <div class="block-heading">
+                <h2 id="chart-section-heading">Charts</h2>
+                <p class="block-note">Each metric is normalized to its own maximum</p>
+            </div>
+            <div class="panel chart-panel">
+                <div class="chart-head">
+                    <div>
+                        <h2>Metric trends</h2>
+                        <p>Compare load profiles and requests over the course of the test</p>
+                    </div>
+                    <div class="chart-actions">
+                        <button class="button" id="download-csv" type="button">Download CSV</button>
+                        <button class="button" id="download-png" type="button">Save PNG</button>
+                    </div>
+                </div>
+
+                <div class="chart-controls">
+                    <div class="control-group">
+                        <div class="control-title">Grouping</div>
+                        <div class="view-switch" id="view-selectors" role="radiogroup" aria-label="Request grouping">
+                            <label class="view-option"><input type="radio" name="request-view" value="all"
+                                    checked><span>Average</span></label>
+                            <label class="view-option"><input type="radio" name="request-view" value="method"><span>By
+                                    method</span></label>
+                            <label class="view-option"><input type="radio" name="request-view" value="request"><span>By
+                                    request</span></label>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-title"><span>Load profiles<span class="selection-count"
+                                    id="selected-profile-count" aria-live="polite"></span></span><span
+                                class="control-actions"><button class="text-button" type="button"
+                                    data-select="modes">All</button><button class="text-button" type="button"
+                                    data-clear="modes">Clear</button></span></div>
+                        <div class="chip-row" id="mode-selectors">
+                            {% for mode in compare_modes %}
+                            <label class="filter-chip"><input type="checkbox" data-mode-index="{{ mode.index }}"
+                                    checked><span>{{ mode.label }}</span></label>
+                            {% else %}<p class="empty-note">No load profiles.</p>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-title"><span>Metrics</span><span class="control-actions"><button
+                                    class="text-button" type="button" data-select="metrics">All</button><button
+                                    class="text-button" type="button" data-clear="metrics">Clear</button></span></div>
+                        <div class="chip-row" id="metric-selectors">
+                            {% for metric in compare_metrics %}
+                            <label class="filter-chip"><input type="checkbox"
+                                    data-metric="{{ metric.key | tojson | forceescape }}" checked><span>{{ metric.label
+                                    }}</span></label>
+                            {% else %}<p class="empty-note">No metrics to display.</p>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="request-filter" id="request-filter" hidden>
+                    <div class="request-top">
+                        <div class="control-title" style="margin:0"><span>Requests<span class="selection-count"
+                                    id="selected-request-count" aria-live="polite"></span></span></div>
+                        <input class="request-search" id="request-search" type="search"
+                            placeholder="Filter by path or method" aria-label="Filter requests">
+                    </div>
+                    <div class="request-list" id="request-list">
+                        {% for request in request_choices %}
+                        <label class="filter-chip"><input type="checkbox" value="{{ request.key }}" checked><span>{{
+                                request.label }}</span></label>
+                        {% else %}<p class="empty-note">No requests.</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="chart-wrap">
+                    <div id="comparison-chart" role="img" aria-label="Load test results comparison chart"></div>
+                    <div class="empty-chart" id="empty-chart">Select at least one load profile, metric, and request to
+                        draw a chart.</div>
+                </div>
+                <div class="legend-wrap">
+                    <div class="legend-head"><span>Legend</span><span class="legend-hint">Hover to highlight a series ·
+                            Click to hide or show it</span></div>
+                    <div class="legend-groups" id="chart-legend"></div>
+                </div>
+                <div class="chart-foot"><span id="chart-heading">Average across requests</span><span class="chart-count"
+                        id="chart-count"></span></div>
+            </div>
+        </section>
+
+        {% if all_settings %}
+        <section class="block">
+            <details class="panel reference">
+                <summary>Global settings<span class="muted">{{ all_settings|length }} {{ profile_word }}</span>
+                </summary>
+                <div class="reference-content">
+                    {% for settings in all_settings %}
+                    <section class="settings-section">
+                        {% if all_settings|length > 1 %}<h3>Profile {{ settings['id'] }}</h3>{% endif %}
+                        <div class="detail-grid">
+                            {% for item in settings['items'] %}
+                            <div class="detail"><span class="detail-label">{{ item.label }}</span>
+                                <div class="detail-value">{{ item.value }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                    {% endfor %}
+                </div>
+            </details>
+        </section>
+        {% endif %}
+
+        {% if modes %}
+        <section class="block">
+            <details class="panel reference">
+                <summary>Load profiles and requests<span class="muted">{{ request_total }} {{ request_word }}</span>
+                </summary>
+                <div class="reference-content">
+                    {% for mode in modes %}
+                    <details class="mode-record">
+                        <summary>{{ mode.label }}</summary>
+                        <div class="mode-record-content">
+                            {% if mode.settings %}
+                            <div class="detail-grid">
+                                {% for item in mode.settings %}
+                                <div class="detail"><span class="detail-label">{{ item.label }}</span>
+                                    <div class="detail-value">{{ item.value }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            {% for request in mode.requests %}
+                            <section class="request-record">
+                                <h4><span class="method-badge">{{ request.method }}</span>{{ request.url or 'Path not
+                                    specified' }}</h4>
+                                {% if request.details %}
+                                <div class="detail-grid">
+                                    {% for item in request.details %}
+                                    <div class="detail"><span class="detail-label">{{ item.label }}</span>
+                                        <div class="detail-value">{{ item.value }}</div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if request.options %}
+                                <details class="request-extra">
+                                    <summary>Request options</summary>
+                                    <div class="detail-grid">
+                                        {% for item in request.options %}
+                                        <div class="detail"><span class="detail-label">{{ item.label }}</span>
+                                            <div class="detail-value">{{ item.value }}</div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </details>
+                                {% endif %}
+                            </section>
+                            {% else %}<p class="empty-note">This profile has no requests.</p>{% endfor %}
+                        </div>
+                    </details>
+                    {% endfor %}
+                </div>
+            </details>
+        </section>
+        {% endif %}
+    </main>
+
+    <script>
+        const comparisonData = {{ comparison_data | tojson }};
+        const modeInputs = [...document.querySelectorAll("#mode-selectors input")];
+        const metricInputs = [...document.querySelectorAll("#metric-selectors input")];
+        const requestInputs = [...document.querySelectorAll("#request-list input")];
+        const viewInputs = [...document.querySelectorAll("#view-selectors input")];
+        const modeSegments = comparisonData.find(item => Array.isArray(item.mode_segments))?.mode_segments || [];
+        const plotRows = comparisonData.filter(item => Number.isInteger(item.mode_index));
+        const metricColors = new Map([
+            ["RPS", "#315d48"],
+            ["Responses received", "#477b91"],
+            ["Latency", "#a1663e"],
+            ["Errors by request start", "#ad5750"],
+            ["Errors by request end", "#936681"],
+            ["Timeouts by request start", "#8c5f5b"],
+            ["Timeouts by request end", "#a1873a"],
+            ["1xx HTTP status codes", "#777d48"],
+            ["2xx HTTP status codes", "#488278"],
+            ["3xx HTTP status codes", "#5d6f9a"],
+            ["4xx HTTP status codes", "#b45a3c"],
+            ["5xx HTTP status codes", "#7f4f67"]
+        ]);
+        const gridColor = "#e3e7e2";
+        const textColor = "#657169";
+        const xSettings = {{ x_settings | tojson }};
+        const yTitles = {{ y_titles | tojson }};
+        const yRanges = {{ y_ranges | tojson }};
+        let currentRows = [];
+        let currentSelectedModes = new Set();
+        let currentSelectedRequests = new Set();
+        let currentSelectedMetrics = new Set();
+        let currentView = "all";
+        const hiddenSeries = new Set();
+        const SVG_NS = "http://www.w3.org/2000/svg";
+
+        function colorFromKey(key) {
+            let hash = 2166136261;
+            for (let index = 0; index < key.length; index += 1) {
+                hash ^= key.charCodeAt(index);
+                hash = Math.imul(hash, 16777619);
+            }
+            const unsignedHash = hash >>> 0;
+            const hue = unsignedHash % 360;
+            const saturation = 52 + ((unsignedHash >>> 9) % 14);
+            const lightness = 34 + ((unsignedHash >>> 17) % 13);
+            return "hsl(" + hue + " " + saturation + "% " + lightness + "%)";
+        }
+
+        function colorFor(row, view) {
+            if (view === "all") return metricColors.get(row.title) || colorFromKey("metric:" + row.title);
+            const key = view === "method"
+                ? "method:" + row.method + ":metric:" + row.title
+                : "request:" + row.request_key + ":metric:" + row.title;
+            return colorFromKey(key);
+        }
+
+        const numberMean = values => {
+            const numbers = values.filter(value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value))).map(Number);
+            return numbers.length ? numbers.reduce((sum, value) => sum + value, 0) / numbers.length : null;
+        };
+        const averageField = values => numberMean(values) ?? values.find(value => value !== null && value !== undefined) ?? null;
+
+        function aggregateRows(rows, view) {
+            if (view === "request") return rows;
+            const buckets = new Map();
+            for (const row of rows) {
+                const dimensions = [row.mode_index, row.title];
+                if (view === "method") dimensions.push(row.method);
+                const key = JSON.stringify(dimensions);
+                if (!buckets.has(key)) buckets.set(key, []);
+                buckets.get(key).push(row);
+            }
+            return [...buckets.values()].map(bucket => {
+                const first = bucket[0];
+                const pointCount = Math.max(0, ...bucket.map(row => row.points.length));
+                const points = [];
+                for (let index = 0; index < pointCount; index += 1) {
+                    const pointRows = bucket.map(row => row.points[index]).filter(Boolean);
+                    points.push([
+                        averageField(pointRows.map(point => point[0])),
+                        averageField(pointRows.map(point => point[1])),
+                        averageField(pointRows.map(point => point[2]))
+                    ]);
+                }
+                const method = first.method;
+                const label = view === "method" ? method + " requests" : "All requests";
+                const groupKey = view === "method" ? "method:" + method : "all:" + first.title;
+                return { ...first, request_key: groupKey, request_label: label, request_count: new Set(bucket.map(row => row.request_key)).size, points };
+            });
+        }
+
+        function selectedTimeline(selectedModes, rows) {
+            const selectedSegments = modeSegments.filter(segment => selectedModes.has(segment.mode_index));
+            const widths = new Map();
+            for (const row of rows) {
+                if (!selectedModes.has(row.mode_index)) continue;
+                const localEnd = Math.max(0, ...row.points.map(point => point[0] - row.offset));
+                widths.set(row.mode_index, Math.max(widths.get(row.mode_index) || 0, localEnd));
+            }
+            const widestSegment = Math.max(0, ...widths.values());
+            const gap = widestSegment ? widestSegment * 0.04 : 1;
+            const offsets = new Map();
+            const segments = [];
+            let cursor = 0;
+            selectedSegments.forEach((source, index) => {
+                const width = widths.get(source.mode_index) || 0;
+                offsets.set(source.mode_index, cursor);
+                segments.push({ ...source, start: cursor, end: cursor + width });
+                cursor += width;
+                if (index < selectedSegments.length - 1) cursor += gap;
+            });
+            return { segments, offsets, end: cursor };
+        }
+
+        function makeSvgElement(tag, attributes = {}) {
+            const element = document.createElementNS(SVG_NS, tag);
+            for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+            return element;
+        }
+
+        function addSvgText(svg, x, y, text, attributes = {}) {
+            const element = makeSvgElement("text", { x, y, ...attributes });
+            element.textContent = text;
+            svg.append(element);
+            return element;
+        }
+
+        function highlightSeries(seriesKey) {
+            document.querySelectorAll("#comparison-chart .chart-series").forEach(series => {
+                series.style.opacity = series.getAttribute("data-series-key") === seriesKey ? "1" : "0.38";
+            });
+        }
+
+        function restoreSeriesHighlight() {
+            document.querySelectorAll("#comparison-chart .chart-series").forEach(series => { series.style.opacity = "1"; });
+        }
+
+        function renderLegend(rows, colors) {
+            const container = document.getElementById("chart-legend");
+            container.replaceChildren();
+            const groups = new Map();
+            rows.forEach(row => {
+                if (!groups.has(row.title)) groups.set(row.title, []);
+                groups.get(row.title).push(row);
+            });
+            if (!groups.size) {
+                const note = document.createElement("p");
+                note.className = "empty-note";
+                note.textContent = "No series match the current filters.";
+                container.append(note);
+                return;
+            }
+            for (const entries of groups.values()) {
+                const group = document.createElement("details");
+                group.className = "legend-group";
+                group.open = true;
+                const heading = document.createElement("summary");
+                heading.append(document.createTextNode(entries[0].metric_label));
+                const count = document.createElement("span");
+                count.className = "legend-series-count";
+                count.textContent = entries.length + (entries.length === 1 ? " series" : " series");
+                heading.append(count);
+                group.append(heading);
+                const items = document.createElement("div");
+                items.className = "legend-items";
+                for (const entry of entries) {
+                    const isHidden = hiddenSeries.has(entry.series_key);
+                    const button = document.createElement("button");
+                    button.className = "legend-item" + (isHidden ? " is-hidden" : "");
+                    button.type = "button";
+                    button.setAttribute("aria-pressed", String(!isHidden));
+                    button.title = isHidden ? "Show this series" : "Hide this series";
+                    const swatch = document.createElement("span");
+                    swatch.className = "legend-swatch";
+                    swatch.style.backgroundColor = colors.get(entry.series_key);
+                    const label = document.createElement("span");
+                    label.className = "legend-label";
+                    label.textContent = entry.legend_label;
+                    button.append(swatch, label);
+                    button.addEventListener("pointerenter", () => highlightSeries(entry.series_key));
+                    button.addEventListener("pointerleave", restoreSeriesHighlight);
+                    button.addEventListener("focus", () => highlightSeries(entry.series_key));
+                    button.addEventListener("blur", restoreSeriesHighlight);
+                    button.addEventListener("click", () => {
+                        if (hiddenSeries.has(entry.series_key)) hiddenSeries.delete(entry.series_key);
+                        else hiddenSeries.add(entry.series_key);
+                        renderChart();
+                    });
+                    items.append(button);
+                }
+                group.append(items);
+                container.append(group);
+            }
+        }
+
+        function renderChart() {
+            const selectedModes = new Set(modeInputs.filter(input => input.checked).map(input => Number(input.dataset.modeIndex)));
+            const selectedRequests = new Set(requestInputs.filter(input => input.checked).map(input => input.value));
+            document.getElementById("selected-profile-count").textContent = " · " + selectedModes.size + " selected";
+            document.getElementById("selected-request-count").textContent = " · " + selectedRequests.size + " selected";
+            const selectedMetrics = new Set(metricInputs.filter(input => input.checked).map(input => JSON.parse(input.dataset.metric)));
+            const view = viewInputs.find(input => input.checked)?.value || "all";
+            const sourceRows = plotRows.filter(row => selectedMetrics.has(row.title) && (view !== "request" || selectedRequests.has(row.request_key)));
+            const rows = aggregateRows(sourceRows, view);
+            rows.forEach(row => {
+                row.series_key = JSON.stringify(view === "all" ? [view, row.mode_index, row.title] : view === "method" ? [view, row.mode_index, row.method, row.title] : [view, row.mode_index, row.request_key, row.title]);
+                row.legend_label = view === "all" ? row.mode_label : view === "method" ? row.method + " · " + row.mode_label : row.request_label + " · " + row.mode_label;
+            });
+            const activeRows = rows.filter(row => selectedModes.has(row.mode_index));
+            const visibleRows = activeRows.filter(row => !hiddenSeries.has(row.series_key));
+            const timeline = selectedTimeline(selectedModes, visibleRows);
+            const activeSourceRows = sourceRows.filter(row => selectedModes.has(row.mode_index));
+            currentRows = activeRows;
+            currentSelectedModes = selectedModes;
+            currentSelectedRequests = selectedRequests;
+            currentSelectedMetrics = selectedMetrics;
+            currentView = view;
+            const colors = new Map(activeRows.map(row => [row.series_key, colorFor(row, view)]));
+            const selectedMetricTitles = [...new Set(activeRows.map(row => row.title))];
+            const singleMetric = selectedMetricTitles.length === 1 ? selectedMetricTitles[0] : null;
+            const axisTitle = singleMetric ? (yTitles[singleMetric] || yTitles.default || "Relative value, %") : "Relative value, %";
+            const requestedYRange = singleMetric ? (yRanges[singleMetric] || yRanges.default) : null;
+            const yRange = Array.isArray(requestedYRange) && requestedYRange.length === 2
+                ? requestedYRange.map(Number)
+                : [0, 100];
+            const empty = document.getElementById("empty-chart");
+            const chartElement = document.getElementById("comparison-chart");
+            const viewLabels = { all: "Average across requests", method: "Grouped by HTTP method", request: "Individual requests" };
+            document.getElementById("chart-heading").textContent = viewLabels[view];
+            document.getElementById("request-filter").hidden = view !== "request";
+            const requestCount = new Set(activeSourceRows.map(row => row.request_key)).size;
+            document.getElementById("chart-count").textContent = selectedModes.size + " " + (selectedModes.size === 1 ? "load profile" : "load profiles") + " · " + requestCount + " " + (requestCount === 1 ? "request" : "requests") + " · " + visibleRows.length + " series";
+            chartElement.replaceChildren();
+            if (!visibleRows.length) {
+                chartElement.style.display = "none";
+                empty.style.display = "grid";
+                empty.textContent = selectedModes.size === 0
+                    ? "Select at least one load profile to display results."
+                    : "No series match the selected profiles, metrics, and requests.";
+                renderLegend(activeRows, colors);
+                return;
+            }
+
+            chartElement.style.display = "block";
+            empty.style.display = "none";
+            const width = Math.max(640, chartElement.clientWidth || 960);
+            const height = chartElement.clientHeight || 470;
+            const margin = { top: 42, right: 20, bottom: 64, left: 66 };
+            const plotWidth = width - margin.left - margin.right;
+            const plotHeight = height - margin.top - margin.bottom;
+            const explicitXRange = Array.isArray(xSettings.range) && xSettings.range.length === 2 ? xSettings.range.map(Number) : null;
+            const logAxis = xSettings.type === "log";
+            const allTimes = visibleRows.flatMap(row => row.points.map(point => point[0] + timeline.offsets.get(row.mode_index) - row.offset)).filter(Number.isFinite);
+            const smallestPositiveTime = Math.min(...allTimes.filter(value => value > 0), 1);
+            const xRange = explicitXRange || [logAxis ? smallestPositiveTime : 0, timeline.end || 1];
+            const xMin = logAxis ? Math.max(xRange[0], smallestPositiveTime) : xRange[0];
+            const xMax = xRange[1] > xMin ? xRange[1] : xMin + 1;
+            const xTransform = value => logAxis ? Math.log10(Math.max(value, xMin)) : value;
+            const xMinT = xTransform(xMin);
+            const xMaxT = xTransform(xMax);
+            const scaleX = value => margin.left + (xTransform(value) - xMinT) / (xMaxT - xMinT || 1) * plotWidth;
+            const scaleY = value => margin.top + (yRange[1] - value) / (yRange[1] - yRange[0] || 1) * plotHeight;
+            const svg = makeSvgElement("svg", {
+                class: "chart-svg", viewBox: "0 0 " + width + " " + height,
+                role: "img", "aria-label": "Load test metric trends"
+            });
+            svg.setAttribute("xmlns", SVG_NS);
+            svg.append(makeSvgElement("rect", { x: 0, y: 0, width, height, fill: "#fff" }));
+            const defs = makeSvgElement("defs");
+            const clip = makeSvgElement("clipPath", { id: "plot-area-clip" });
+            clip.append(makeSvgElement("rect", { x: margin.left, y: margin.top, width: plotWidth, height: plotHeight }));
+            defs.append(clip);
+            svg.append(defs);
+
+            for (const segment of timeline.segments) {
+                const start = timeline.offsets.get(segment.mode_index);
+                const end = segment.end;
+                svg.append(makeSvgElement("rect", {
+                    x: scaleX(start), y: margin.top, width: Math.max(0, scaleX(end) - scaleX(start)), height: plotHeight,
+                    fill: segment.mode_index % 2 ? "rgba(49,93,72,0.035)" : "rgba(147,102,62,0.035)"
+                }));
+                addSvgText(svg, (scaleX(start) + scaleX(end)) / 2, margin.top - 12, segment.label, {
+                    fill: textColor, "font-size": 10, "text-anchor": "middle"
+                });
+            }
+
+            const yTicks = Array.from({ length: 5 }, (_, index) => yRange[0] + (yRange[1] - yRange[0]) * index / 4);
+            for (const value of yTicks) {
+                const y = scaleY(value);
+                svg.append(makeSvgElement("line", { x1: margin.left, x2: width - margin.right, y1: y, y2: y, stroke: gridColor, "stroke-width": 1 }));
+                addSvgText(svg, margin.left - 9, y + 4, Number(value.toFixed(2)).toString(), {
+                    fill: textColor, "font-size": 10, "text-anchor": "end"
+                });
+            }
+
+            const explicitXTicks = Array.isArray(xSettings.tickvals) ? xSettings.tickvals.map(Number) : null;
+            const xTicks = explicitXTicks || Array.from({ length: 5 }, (_, index) => xMin + (xMax - xMin) * index / 4);
+            xTicks.forEach((value, index) => {
+                if (!Number.isFinite(value) || value < xMin || value > xMax) return;
+                const x = scaleX(value);
+                svg.append(makeSvgElement("line", { x1: x, x2: x, y1: margin.top, y2: height - margin.bottom, stroke: gridColor, "stroke-width": 1 }));
+                const tickText = Array.isArray(xSettings.ticktext) && xSettings.ticktext[index] !== undefined
+                    ? xSettings.ticktext[index]
+                    : Number(value.toFixed(2)).toString();
+                addSvgText(svg, x, height - margin.bottom + 19, tickText, {
+                    fill: textColor, "font-size": 10, "text-anchor": "middle"
+                });
+            });
+
+            svg.append(makeSvgElement("line", { x1: margin.left, x2: width - margin.right, y1: height - margin.bottom, y2: height - margin.bottom, stroke: "#cbd2cb", "stroke-width": 1 }));
+            svg.append(makeSvgElement("line", { x1: margin.left, x2: margin.left, y1: margin.top, y2: height - margin.bottom, stroke: "#cbd2cb", "stroke-width": 1 }));
+            addSvgText(svg, margin.left + plotWidth / 2, height - 12, xSettings.title || "Time, s", {
+                fill: textColor, "font-size": 11, "text-anchor": "middle"
+            });
+            const yTitle = addSvgText(svg, 15, margin.top + plotHeight / 2, axisTitle, {
+                fill: textColor, "font-size": 11, "text-anchor": "middle",
+                transform: "rotate(-90 15 " + (margin.top + plotHeight / 2) + ")"
+            });
+            yTitle.setAttribute("dominant-baseline", "middle");
+
+            const seriesLayer = makeSvgElement("g", { "clip-path": "url(#plot-area-clip)" });
+            for (const row of visibleRows) {
+                const color = colorFor(row, view);
+                const offset = timeline.offsets.get(row.mode_index) - row.offset;
+                const points = row.points.map(point => ({
+                    x: point[0] + offset,
+                    y: Number(point[1]),
+                    actual: point[2]
+                })).filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+                if (!points.length) continue;
+                const series = makeSvgElement("g", { class: "chart-series", "data-series-key": row.series_key, opacity: 1 });
+                let pathData = "";
+                points.forEach((point, index) => {
+                    pathData += (index === 0 ? "M" : "L") + scaleX(point.x) + "," + scaleY(point.y) + " ";
+                });
+                series.append(makeSvgElement("path", {
+                    d: pathData.trim(), fill: "none", stroke: color, "stroke-width": 2,
+                    "stroke-linejoin": "round", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke"
+                }));
+                for (const point of points) {
+                    const marker = makeSvgElement("circle", {
+                        cx: scaleX(point.x), cy: scaleY(point.y), r: 2.8,
+                        fill: color, stroke: "#fff", "stroke-width": 1
+                    });
+                    const tooltip = makeSvgElement("title");
+                    tooltip.textContent = "Request: " + row.request_label + "\nProfile: " + row.mode_label + "\nTime: " + point.x.toFixed(3) + " s\nRelative value: " + point.y + "%\nActual value: " + point.actual;
+                    marker.append(tooltip);
+                    series.append(marker);
+                }
+                seriesLayer.append(series);
+            }
+            svg.append(seriesLayer);
+            chartElement.append(svg);
+            renderLegend(activeRows, colors);
+            restoreSeriesHighlight();
+        }
+
+        function setGroup(group, checked) {
+            const inputs = group === "modes" ? modeInputs : group === "metrics" ? metricInputs : requestInputs;
+            inputs.forEach(input => { input.checked = checked; });
+            renderChart();
+        }
+
+        function downloadCsv() {
+            const rows = [["Profile", "Request", "HTTP method", "Metric", "X", "Normalized value, %", "Actual value"]];
+            for (const row of currentRows) {
+                if (!currentSelectedModes.has(row.mode_index) || !currentSelectedMetrics.has(row.title) || (currentView === "request" && !currentSelectedRequests.has(row.request_key)) || hiddenSeries.has(row.series_key)) continue;
+                for (const point of row.points) {
+                    rows.push([row.mode_label, row.request_label, row.method, row.metric_label, point[0], point[1], point[2]]);
+                }
+            }
+            const quote = value => '"' + String(value ?? "").replaceAll('"', '""') + '"';
+            const content = "\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\r\n");
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+            link.download = "kartofel-report.csv";
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }
+
+        function downloadPng() {
+            const svg = document.querySelector("#comparison-chart svg");
+            if (!svg) return;
+            const source = new XMLSerializer().serializeToString(svg);
+            const svgUrl = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
+            const image = new Image();
+            image.onload = () => {
+                const viewBox = svg.viewBox.baseVal;
+                const scale = 2;
+                const canvas = document.createElement("canvas");
+                canvas.width = viewBox.width * scale;
+                canvas.height = viewBox.height * scale;
+                const context = canvas.getContext("2d");
+                context.fillStyle = "#fff";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(blob => {
+                    if (!blob) return;
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(blob);
+                    link.download = "kartofel-report.png";
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                }, "image/png");
+                URL.revokeObjectURL(svgUrl);
+            };
+            image.src = svgUrl;
+        }
+
+        document.querySelectorAll("[data-select]").forEach(button => button.addEventListener("click", () => setGroup(button.dataset.select, true)));
+        document.querySelectorAll("[data-clear]").forEach(button => button.addEventListener("click", () => setGroup(button.dataset.clear, false)));
+        modeInputs.forEach(input => input.addEventListener("change", renderChart));
+        metricInputs.forEach(input => input.addEventListener("change", renderChart));
+        requestInputs.forEach(input => input.addEventListener("change", renderChart));
+        viewInputs.forEach(input => input.addEventListener("change", renderChart));
+        document.getElementById("request-search").addEventListener("input", event => {
+            const query = event.target.value.trim().toLocaleLowerCase("en");
+            document.querySelectorAll("#request-list label").forEach(label => { label.hidden = !label.textContent.toLocaleLowerCase("en").includes(query); });
+        });
+        document.getElementById("download-csv").addEventListener("click", downloadCsv);
+        document.getElementById("download-png").addEventListener("click", downloadPng);
+        renderChart();
+    </script>
+</body>
+
+</html>\n

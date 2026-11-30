@@ -8,13 +8,13 @@ from typing import TYPE_CHECKING, Any
 
 import aiohttp
 
+from kartofel.db import BaseKartofelDB, KartofelDB
 from kartofel.exc import (
     KartofelDBTimeoutError,
     KartofelNotUniqueIdError,
     KartofelPrintTimeoutError,
 )
-from kartofel.kartofel_db import BaseKartofelDB, KartofelDB
-from kartofel.kartofel_print import (
+from kartofel.kprint import (
     BaseKartofelPrint,
     KartofelPrint,
     KartofelPrintStateEnum,
@@ -60,8 +60,12 @@ class Kartofel:
         self.tasks: list[asyncio.Task] = []
         self.print_thread: threading.Thread
         self.db_thread: threading.Thread
+        if self.settings.print_thread_tick < 1:
+            self.print_thread_timeout = 2
+        else:
+            self.print_thread_timeout = self.settings.print_thread_tick * 2
 
-    async def start(self) -> None:
+    async def launch(self) -> None:
         self.create_session()
         try:
             self.create_threads()
@@ -73,8 +77,25 @@ class Kartofel:
             self.set_close_print_state()
             self.close_db()
         finally:
-            await asyncio.to_thread(self.print_thread.join)
-            await self.close_session()
+            try:
+                await asyncio.wait_for(
+                    asyncio.gather(
+                        asyncio.to_thread(
+                            self.print_thread.join,
+                            timeout=self.print_thread_timeout,
+                        ),
+                        asyncio.to_thread(
+                            self.db_thread.join,
+                            timeout=self.settings.db_connect_timeout,
+                        ),
+                    ),
+                    timeout=(
+                        self.print_thread_timeout
+                        + self.settings.db_connect_timeout
+                    ),
+                )
+            finally:
+                await self.close_session()
 
     ###
     # MODES METHODS
@@ -166,7 +187,8 @@ class Kartofel:
                 sum(rps * i_duration for rps in levels),
             )
         for rps in levels:
-            await self.scheduler(rps, i_duration, r_pack)
+            await self.scheduler(rps, i_duration, r_pack, is_wait_tasks=False)
+        await self.wait_tasks()
 
     async def spike_mode(
         self,
@@ -256,11 +278,7 @@ class Kartofel:
     def set_start_print_state(self) -> None:
         def f() -> None:
             self.progress.state = KartofelPrintStateEnum.START
-        if self.settings.print_thread_tick < 1:
-            timeout = 2
-        else:
-            timeout = self.settings.print_thread_tick * 2
-        self.block_print(f, timeout)
+        self.block_print(f, self.print_thread_timeout)
 
     def set_mode_print_state(self) -> None:
         with self.progress_lock:
@@ -269,11 +287,7 @@ class Kartofel:
     def set_close_print_state(self) -> None:
         def f() -> None:
             self.progress.state = KartofelPrintStateEnum.CLOSE
-        if self.settings.print_thread_tick < 1:
-            timeout = 2
-        else:
-            timeout = self.settings.print_thread_tick * 2
-        self.block_print(f, timeout)
+        self.block_print(f, self.print_thread_timeout)
 
     def increment_requests_count(self) -> None:
         with self.progress_lock:
@@ -359,6 +373,7 @@ class Kartofel:
         rps: int,
         duration: float,
         r_pack: list[KartofelRequestPack],
+        is_wait_tasks: bool = True,
     ) -> None:
         pack_delay = max(
             1 / rps,
@@ -385,7 +400,8 @@ class Kartofel:
                         break
                     await asyncio.sleep(remaining_ns / 1_000_000_000)
 
-        await self.wait_tasks()
+        if is_wait_tasks:
+            await self.wait_tasks()
 
     ###
     # STATIC METHODS
